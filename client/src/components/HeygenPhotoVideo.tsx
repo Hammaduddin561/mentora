@@ -5,7 +5,14 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-const defaultVoiceId = "1bd001e7e50f421d891986aad5158bc8";
+// HeyGen voice options - users can select based on their photo
+const voiceOptions = [
+  { id: "2d5b0e6cf36f460aa7fc47e3eee4ba54", label: "Male (Andrew)", gender: "male" },
+  { id: "1bd001e7e50f421d891986aad5158bc8", label: "Female (Sara)", gender: "female" },
+  { id: "c684d5b6e6e84fb38edab4b4b5a9626f", label: "Male (Paul)", gender: "male" },
+  { id: "eb8ca860eb7e42f3866c2e7fb4882021", label: "Female (Ellie)", gender: "female" },
+];
+const defaultVoiceId = voiceOptions[0].id; // Default to male voice
 const photoAvatarGroupEndpoint =
   "https://api.heygen.com/v2/photo_avatar/avatar_group/create";
 const photoAvatarAddLooksEndpoint =
@@ -217,6 +224,7 @@ export function HeygenPhotoVideo() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [topic, setTopic] = useState("");
   const [apiKey, setApiKey] = useState("");
+  const [voiceId, setVoiceId] = useState(defaultVoiceId);
   const [statusText, setStatusText] = useState("Ready to generate.");
   const [responseLog, setResponseLog] = useState<ResponseLogEntry[]>([]);
   const [videoUrl, setVideoUrl] = useState("");
@@ -365,10 +373,10 @@ export function HeygenPhotoVideo() {
       setStatusText("Lesson topic is required.");
       return;
     }
-    if (!apiKey.trim()) {
-      setStatusText("API key is required.");
-      return;
-    }
+    // if (!apiKey.trim()) {
+    //   setStatusText("API key is required.");
+    //   return;
+    // }
     if (!photoFile) {
       setStatusText("Avatar photo is required.");
       return;
@@ -442,7 +450,7 @@ export function HeygenPhotoVideo() {
         updateCachedAvatar(fingerprint, {
           groupId,
           lookId,
-          motionId: null,
+          motionId: undefined,
           motionBlocked: false,
         });
 
@@ -458,7 +466,7 @@ export function HeygenPhotoVideo() {
           talkingPhotoId = motionId;
         } catch (error) {
           motionId = null;
-          updateCachedAvatar(fingerprint, { motionId: null });
+          updateCachedAvatar(fingerprint, { motionId: undefined });
         }
       }
 
@@ -501,7 +509,7 @@ export function HeygenPhotoVideo() {
             },
             voice: {
               type: "text",
-              voice_id: defaultVoiceId,
+              voice_id: voiceId,
               input_text: buildScript(topic),
             },
             background: {
@@ -540,7 +548,7 @@ export function HeygenPhotoVideo() {
     <div className="space-y-4">
       <Card className="p-4 space-y-4">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Avatar photo</label>
               <Input
@@ -561,10 +569,25 @@ export function HeygenPhotoVideo() {
               />
             </div>
             <div className="space-y-2">
+              <label className="text-sm font-medium">Voice</label>
+              <select
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={voiceId}
+                disabled={isSubmitting}
+                onChange={(event) => setVoiceId(event.target.value)}
+              >
+                {voiceOptions.map((voice) => (
+                  <option key={voice.id} value={voice.id}>
+                    {voice.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
               <label className="text-sm font-medium">HeyGen API key</label>
               <Input
                 type="password"
-                placeholder="hg_..."
+                placeholder="Check .env or enter manually..."
                 value={apiKey}
                 disabled={isSubmitting}
                 onChange={(event) => setApiKey(event.target.value)}

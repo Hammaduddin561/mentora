@@ -12,7 +12,9 @@ async function readJsonOrText(response: Response) {
 
 export async function POST(request: Request) {
   try {
-    const { dataBase64, mimeType, apiKey } = await request.json();
+    const { dataBase64, mimeType, apiKey: keyFromClient } = await request.json();
+    const apiKey = keyFromClient || process.env.HEYGEN_API_KEY;
+
     if (!dataBase64 || !mimeType) {
       return NextResponse.json(
         { error: "Missing file data or MIME type." },

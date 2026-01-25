@@ -20,7 +20,9 @@ async function readJsonOrText(response: Response) {
 
 export async function POST(request: Request) {
   try {
-    const { endpoint, payload, apiKey } = await request.json();
+    const { endpoint, payload, apiKey: keyFromClient } = await request.json();
+    const apiKey = keyFromClient || process.env.HEYGEN_API_KEY;
+
     if (!endpoint || payload === undefined) {
       return NextResponse.json(
         { error: "Missing endpoint or payload." },
